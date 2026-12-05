@@ -1,0 +1,16 @@
+{
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "strict": true,
+        "resolveJsonModule": true,
+        "skipLibCheck": true,
+        "noEmit": true,
+        "lib": ["ES2022", "DOM"],
+        "paths": {
+            "@studeo/vue-ui": ["./vendor/studeo/vue-ui/dist/index.d.ts"]
+        }
+    },
+    "include": ["resources/js/**/*", "tests/js/**/*.ts"]
+}

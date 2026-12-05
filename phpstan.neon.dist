@@ -1,0 +1,18 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 8
+    paths:
+        - Console
+        - Gallery
+        - Http
+        - Install
+        - Support
+        - ContentInertiaVueServiceProvider.php
+        - config
+        - routes
+        - tests
+    excludePaths:
+        - tests/browser/support/host-overlay/*
+    treatPhpDocTypesAsCertain: false

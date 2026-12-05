@@ -1,0 +1,5 @@
+@import "tailwindcss" source(none);
+@import "../../../../vendor/studeo/vue-ui/resources/css/studeo.css";
+@import "../../../../resources/css/content-inertia-vue.css";
+@source "../../../../vendor/studeo/vue-ui/dist/index.js";
+@source "../../../../resources/js";

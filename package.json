@@ -1,0 +1,43 @@
+{
+    "name": "@studeo/content-inertia-vue",
+    "private": true,
+    "type": "module",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        }
+    },
+    "scripts": {
+        "build:js": "node bin/build.mjs dist",
+        "lint": "eslint --max-warnings 0 .",
+        "typecheck": "vue-tsc --noEmit",
+        "test:js": "vitest run",
+        "test:browser": "playwright test",
+        "host": "node tests/browser/support/serve.mjs"
+    },
+    "peerDependencies": {
+        "@inertiajs/vue3": "^2.0.0",
+        "vue": "^3.5.0"
+    },
+    "devDependencies": {
+        "@eslint/js": "10.0.1",
+        "@inertiajs/vue3": "^2.0.0",
+        "@playwright/test": "1.65.0",
+        "@tailwindcss/cli": "4.3.5",
+        "@vitejs/plugin-vue": "6.0.11",
+        "@vue/test-utils": "2.5.1",
+        "eslint": "10.15.0",
+        "eslint-plugin-vue": "10.12.1",
+        "globals": "17.14.0",
+        "happy-dom": "21.0.4",
+        "tailwindcss": "4.3.5",
+        "typescript": "6.0.3",
+        "typescript-eslint": "8.72.2",
+        "vite": "8.3.7",
+        "vitest": "5.1.0",
+        "vue": "3.5.45",
+        "vue-eslint-parser": "10.4.2",
+        "vue-tsc": "3.3.14"
+    }
+}
