@@ -102,7 +102,7 @@ it('executes full draft lifecycle, sections, repeatable articles, blocks, nested
     Storage::fake('public');
 
     $registry = app(BlueprintRegistry::class);
-    $registry->register((new PhpBlueprintLoader(new Filesystem))->load(dirname(__DIR__, 3).'/Content/tests/Fixtures/Blueprints/fluxnrg_landing.php'));
+    $registry->register((new PhpBlueprintLoader(new Filesystem))->load(dirname(__DIR__).'/Fixtures/Blueprints/fluxnrg_landing.php'));
 
     // 1. Freeform document full CRUD + draft lifecycle
     $published = app(CreateDocumentAction::class)(CreateDocumentInput::fromValidated([

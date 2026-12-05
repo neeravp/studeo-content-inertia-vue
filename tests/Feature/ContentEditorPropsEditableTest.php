@@ -21,7 +21,7 @@ use Studeo\ContentInertiaVue\Support\ContentEditorProps;
 
 it('fails closed in ContentEditorProps::editable when actor is missing or unauthorized', function (): void {
     $registry = app(BlueprintRegistry::class);
-    $registry->register((new PhpBlueprintLoader(new Filesystem))->load(dirname(__DIR__, 3).'/Content/tests/Fixtures/Blueprints/fluxnrg_landing.php'));
+    $registry->register((new PhpBlueprintLoader(new Filesystem))->load(dirname(__DIR__).'/Fixtures/Blueprints/fluxnrg_landing.php'));
 
     $published = app(CreateDocumentAction::class)(CreateDocumentInput::fromValidated([
         'documentable_type' => 'page',
@@ -72,7 +72,7 @@ it('fails closed in ContentEditorProps::editable when actor is missing or unauth
 
 it('builds full editable props preferring draft with section policies, abilities, and 21 endpoints', function (): void {
     $registry = app(BlueprintRegistry::class);
-    $registry->register((new PhpBlueprintLoader(new Filesystem))->load(dirname(__DIR__, 3).'/Content/tests/Fixtures/Blueprints/fluxnrg_landing.php'));
+    $registry->register((new PhpBlueprintLoader(new Filesystem))->load(dirname(__DIR__).'/Fixtures/Blueprints/fluxnrg_landing.php'));
 
     $published = app(CreateDocumentAction::class)(CreateDocumentInput::fromValidated([
         'documentable_type' => 'page',

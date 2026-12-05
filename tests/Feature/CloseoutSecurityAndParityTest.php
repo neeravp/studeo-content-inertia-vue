@@ -264,7 +264,7 @@ it('rejects cross-document reorder/reparenting, forged payloads, disabled embeds
     bindCloseoutInertiaActor('editor-1');
 
     $registry = app(BlueprintRegistry::class);
-    $registry->register((new PhpBlueprintLoader(new Filesystem))->load(dirname(__DIR__, 3).'/Content/tests/Fixtures/Blueprints/fluxnrg_landing.php'));
+    $registry->register((new PhpBlueprintLoader(new Filesystem))->load(dirname(__DIR__).'/Fixtures/Blueprints/fluxnrg_landing.php'));
 
     $docA = app(CreateDocumentAction::class)(CreateDocumentInput::fromValidated([
         'documentable_type' => 'page',
