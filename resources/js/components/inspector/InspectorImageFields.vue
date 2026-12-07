@@ -8,7 +8,7 @@ import {
 } from '@studeo/vue-ui';
 import { computed, ref } from 'vue';
 
-import { isFieldEditable, useContentDocument } from '../../composables/contentContext';
+import { isFieldEditable, resolveMediaRequirement, useContentDocument } from '../../composables/contentContext';
 import ContentFocalPicker from '../ContentFocalPicker.vue';
 
 export interface ImageFormState {
@@ -49,7 +49,9 @@ const uploading = ref(false);
 const uploadError = ref<string | null>(null);
 
 const canUpload = computed(() => docContext?.abilities.value['content.media.upload'] === true);
-const maxBytes = computed(() => (docContext?.uploadMaxKb.value ?? 10240) * 1024);
+const mediaRequirement = computed(() => resolveMediaRequirement(docContext, props.form.media_preset));
+const maxBytes = computed(() => mediaRequirement.value.maxBytes);
+const accept = computed(() => mediaRequirement.value.accept);
 
 function patch(updates: Partial<ImageFormState>): void {
     emit('update:form', {
@@ -97,7 +99,7 @@ async function handleFileSelect(value: File | File[] | null): Promise<void> {
                 :model-value="selectedFile"
                 data-content-image-upload
                 label="Upload image"
-                accept="image/*"
+                :accept="accept"
                 :max-size="maxBytes"
                 :disabled="disabled || uploading"
                 :error="uploadError ?? undefined"
@@ -159,6 +161,7 @@ async function handleFileSelect(value: File | File[] | null): Promise<void> {
         <StudeoInput
             v-if="canField('media_preset')"
             :model-value="form.media_preset"
+            data-content-image-preset
             label="Media preset"
             :disabled="disabled"
             @update:model-value="(value) => patch({ media_preset: value })"

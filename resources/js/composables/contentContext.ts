@@ -9,6 +9,8 @@ import type {
     ContentDocumentContextValue,
     ContentDocumentPayload,
     ContentEditableFieldsMap,
+    ContentMediaRequirement,
+    ContentMediaRequirementsMap,
     ContentRenderersRegistry,
     ContentSectionPayload,
     ContentSectionPolicy,
@@ -174,6 +176,79 @@ export const EMPTY_EDITABLE_FIELDS_MAP: ContentEditableFieldsMap = {
     blocks: {},
     list_items: {},
 };
+
+export const EMPTY_MEDIA_REQUIREMENTS_MAP: ContentMediaRequirementsMap = {
+    default: null,
+    presets: {},
+};
+
+function normalizeMediaRequirementEntry(value: unknown): ContentMediaRequirement | null {
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+        return null;
+    }
+
+    const record = value as Record<string, unknown>;
+    const maxBytes = typeof record.max_bytes === 'number' && Number.isFinite(record.max_bytes) && record.max_bytes > 0
+        ? record.max_bytes
+        : 0;
+    const accept = typeof record.accept === 'string' && record.accept.trim() !== ''
+        ? record.accept.trim()
+        : 'image/*';
+
+    if (maxBytes <= 0) {
+        return null;
+    }
+
+    return { max_bytes: maxBytes, accept };
+}
+
+export function normalizeMediaRequirementsMap(
+    map?: Partial<ContentMediaRequirementsMap> | null,
+): ContentMediaRequirementsMap {
+    if (map === null || map === undefined || typeof map !== 'object' || Array.isArray(map)) {
+        return { default: null, presets: {} };
+    }
+
+    const presets: Record<string, ContentMediaRequirement> = {};
+    const rawPresets = map.presets;
+
+    if (rawPresets !== null && rawPresets !== undefined && typeof rawPresets === 'object' && ! Array.isArray(rawPresets)) {
+        for (const [key, entry] of Object.entries(rawPresets)) {
+            const normalized = normalizeMediaRequirementEntry(entry);
+
+            if (normalized !== null) {
+                presets[key] = normalized;
+            }
+        }
+    }
+
+    return {
+        default: normalizeMediaRequirementEntry(map.default),
+        presets,
+    };
+}
+
+export function resolveMediaRequirement(
+    docContext: ContentDocumentContextValue | null,
+    preset: string | null | undefined,
+): { maxBytes: number; accept: string } {
+    const fallbackMaxBytes = (docContext?.uploadMaxKb.value ?? 10240) * 1024;
+    const trimmed = typeof preset === 'string' ? preset.trim() : '';
+    const map = docContext?.mediaRequirements.value;
+    const entry = trimmed !== '' ? (map?.presets[trimmed] ?? null) : (map?.default ?? null);
+
+    if (entry !== null) {
+        return {
+            maxBytes: entry.max_bytes,
+            accept: entry.accept,
+        };
+    }
+
+    return {
+        maxBytes: fallbackMaxBytes,
+        accept: 'image/*',
+    };
+}
 
 function normalizeFieldRecord(value: unknown): Record<string, string[] | null> {
     if (value === null || typeof value !== 'object' || Array.isArray(value)) {

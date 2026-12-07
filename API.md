@@ -20,7 +20,8 @@ Public surface of `studeo/content-inertia-vue` under namespace `Studeo\ContentIn
 | `Studeo\ContentInertiaVue\Support\ContentEditorProps` | Builds public-only (`ContentEditorProps::public()`) and fail-closed editable (`ContentEditorProps::editable()`) Inertia props. |
 | `Studeo\ContentInertiaVue\Support\EditorEndpointMap` | Builds named web/CSRF JSON editor endpoint templates and URLs under `editor_routes.prefix`. |
 | `Studeo\ContentInertiaVue\Support\BlueprintFieldMapBuilder` | Resolves per-node blueprint editable field and list-item field allowlists via `Studeo\Content\Services\BlueprintFieldPolicyResolver`. |
-| `Studeo\ContentInertiaVue\Support\EditorPayloadBuilder` | Resolves editable documents, policies, editable field maps, abilities, upload limits, empty-control flags, and endpoints for `ContentEditorProps::editable()`. |
+| `Studeo\ContentInertiaVue\Support\MediaUploadPolicy` | Resolves per-preset `max_bytes`, `max_kb`, and accepted MIME types from `Studeo\Content\Contracts\ContentMediaResolver::requirements()` with `content-inertia-vue.upload_max_kb` and `image/*` fallbacks. |
+| `Studeo\ContentInertiaVue\Support\EditorPayloadBuilder` | Resolves editable documents, policies, editable field maps, per-preset `media_requirements`, abilities, upload limits, empty-control flags, and endpoints for `ContentEditorProps::editable()`. |
 | `Studeo\ContentInertiaVue\Support\DraftTargetGuard` | Verifies editor HTTP route targets belong to an active draft document before mutation. |
 | `Studeo\ContentInertiaVue\Http\EditorRoutes` | Registers the grouped `_content-editor` web/CSRF JSON route tree reusing core middleware. |
 | `Studeo\ContentInertiaVue\Http\Controllers\DraftEditorController` | Thin controller for `start`, `promote`, and `discard` draft lifecycle endpoints. |
@@ -28,7 +29,7 @@ Public surface of `studeo/content-inertia-vue` under namespace `Studeo\ContentIn
 | `Studeo\ContentInertiaVue\Http\Controllers\ArticleEditorController` | Thin controller for article creation, updates, repeatable stamping, visibility, reorder, and deletion. |
 | `Studeo\ContentInertiaVue\Http\Controllers\BlockEditorController` | Thin controller for block creation, payload updates, visibility, reorder, and deletion. |
 | `Studeo\ContentInertiaVue\Http\Controllers\ListItemEditorController` | Thin controller for nested list item creation, updates, reordering, and deletion. |
-| `Studeo\ContentInertiaVue\Http\Controllers\MediaEditorController` | Thin controller for validated media file uploads via core `UploadContentMediaAction`. |
+| `Studeo\ContentInertiaVue\Http\Controllers\MediaEditorController` | Thin controller for preset-bounded media file uploads via `MediaUploadPolicy` and core `UploadContentMediaAction`. |
 | `Studeo\ContentInertiaVue\Console\InstallCommand` | Non-destructive `content-inertia-vue:install` Artisan setup guide. |
 | `Studeo\ContentInertiaVue\Install\HostAssets` | Read-only host asset inspector for Vite aliases, CSS, JS, Tailwind CSS 4, `vue`, and `@inertiajs/vue3` checks. |
 | `Studeo\ContentInertiaVue\Install\HostFile` | Read-only descriptor checking required lines in a host asset file. |

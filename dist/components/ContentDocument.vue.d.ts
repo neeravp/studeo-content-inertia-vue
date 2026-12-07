@@ -1,4 +1,4 @@
-import type { ContentClient, ContentDocumentPayload, ContentEditableFieldsMap, ContentEditorEndpoints, ContentEditorPresets, ContentSectionPolicy } from '../types';
+import type { ContentClient, ContentDocumentPayload, ContentEditableFieldsMap, ContentEditorEndpoints, ContentEditorPresets, ContentMediaRequirementsMap, ContentSectionPolicy } from '../types';
 type __VLS_Props = {
     document: ContentDocumentPayload | null;
     editable?: boolean;
@@ -9,6 +9,7 @@ type __VLS_Props = {
     blockTypes?: string[];
     sectionPolicies?: Record<string, ContentSectionPolicy>;
     editableFields?: Partial<ContentEditableFieldsMap>;
+    mediaRequirements?: Partial<ContentMediaRequirementsMap>;
     abilities?: Record<string, boolean>;
     hasDraft?: boolean;
     hasPublished?: boolean;
@@ -25,6 +26,7 @@ declare const __VLS_template: () => {
 };
 type __VLS_Slots = ReturnType<typeof __VLS_template>['__VLS_Slots'];
 declare const __VLS_base: import("vue").DefineComponent<__VLS_Props, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {}, string, import("vue").PublicProps, Readonly<__VLS_Props> & Readonly<{}>, {
+    presets: ContentEditorPresets;
     client: ContentClient | null;
     editableFields: Partial<ContentEditableFieldsMap>;
     editable: boolean;
@@ -34,11 +36,11 @@ declare const __VLS_base: import("vue").DefineComponent<__VLS_Props, {}, {}, {},
     hideEmptySectionControls: boolean;
     blockTypes: string[];
     sectionPolicies: Record<string, ContentSectionPolicy>;
+    mediaRequirements: Partial<ContentMediaRequirementsMap>;
     abilities: Record<string, boolean>;
     hasDraft: boolean;
     hasPublished: boolean;
     endpoints: Partial<ContentEditorEndpoints>;
-    presets: ContentEditorPresets;
     uploadMaxKb: number;
     listMaxDepth: number;
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>;

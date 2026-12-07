@@ -56,6 +56,10 @@ const customEditorComponent = computed(() => {
     return renderers.blockEditors?.[activeBlock.value.type] ?? null;
 });
 
+const canSaveBlock = computed(() => activeBlock.value !== null
+    && (customEditorComponent.value !== null
+        || ['text', 'image', 'list', 'cta', 'embed'].includes(activeBlock.value.type)));
+
 const saving = ref(false);
 const errorMessage = ref<string | null>(null);
 
@@ -250,14 +254,26 @@ async function saveBlock(): Promise<void> {
                     {{ activeBlock.type }}
                 </StudeoBadge>
             </div>
-            <StudeoButton
-                data-content-inspector-close
-                size="sm"
-                variant="ghost"
-                @click="docContext.closeInspector()"
-            >
-                Close
-            </StudeoButton>
+            <div class="flex items-center gap-2">
+                <StudeoButton
+                    v-if="canSaveBlock"
+                    data-content-inspector-header-save
+                    size="sm"
+                    variant="primary"
+                    :loading="saving"
+                    @click="saveBlock"
+                >
+                    Save
+                </StudeoButton>
+                <StudeoButton
+                    data-content-inspector-close
+                    size="sm"
+                    variant="ghost"
+                    @click="docContext.closeInspector()"
+                >
+                    Close
+                </StudeoButton>
+            </div>
         </div>
 
         <div class="flex-1 space-y-4 overflow-y-auto p-5">
@@ -490,7 +506,7 @@ async function saveBlock(): Promise<void> {
                 Cancel
             </StudeoButton>
             <StudeoButton
-                v-if="customEditorComponent !== null || ['text', 'image', 'list', 'cta', 'embed'].includes(activeBlock.type)"
+                v-if="canSaveBlock"
                 data-content-inspector-save
                 size="sm"
                 variant="primary"

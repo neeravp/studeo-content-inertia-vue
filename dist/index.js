@@ -213,6 +213,51 @@ var EMPTY_EDITABLE_FIELDS_MAP = {
 	blocks: {},
 	list_items: {}
 };
+var EMPTY_MEDIA_REQUIREMENTS_MAP = {
+	default: null,
+	presets: {}
+};
+function normalizeMediaRequirementEntry(value) {
+	if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
+	const record = value;
+	const maxBytes = typeof record.max_bytes === "number" && Number.isFinite(record.max_bytes) && record.max_bytes > 0 ? record.max_bytes : 0;
+	const accept = typeof record.accept === "string" && record.accept.trim() !== "" ? record.accept.trim() : "image/*";
+	if (maxBytes <= 0) return null;
+	return {
+		max_bytes: maxBytes,
+		accept
+	};
+}
+function normalizeMediaRequirementsMap(map) {
+	if (map === null || map === void 0 || typeof map !== "object" || Array.isArray(map)) return {
+		default: null,
+		presets: {}
+	};
+	const presets = {};
+	const rawPresets = map.presets;
+	if (rawPresets !== null && rawPresets !== void 0 && typeof rawPresets === "object" && !Array.isArray(rawPresets)) for (const [key, entry] of Object.entries(rawPresets)) {
+		const normalized = normalizeMediaRequirementEntry(entry);
+		if (normalized !== null) presets[key] = normalized;
+	}
+	return {
+		default: normalizeMediaRequirementEntry(map.default),
+		presets
+	};
+}
+function resolveMediaRequirement(docContext, preset) {
+	const fallbackMaxBytes = (docContext?.uploadMaxKb.value ?? 10240) * 1024;
+	const trimmed = typeof preset === "string" ? preset.trim() : "";
+	const map = docContext?.mediaRequirements.value;
+	const entry = trimmed !== "" ? map?.presets[trimmed] ?? null : map?.default ?? null;
+	if (entry !== null) return {
+		maxBytes: entry.max_bytes,
+		accept: entry.accept
+	};
+	return {
+		maxBytes: fallbackMaxBytes,
+		accept: "image/*"
+	};
+}
 function normalizeFieldRecord(value) {
 	if (value === null || typeof value !== "object" || Array.isArray(value)) return {};
 	return value;
@@ -770,7 +815,9 @@ var InspectorImageFields_default = /* @__PURE__ */ defineComponent({
 		const uploading = ref(false);
 		const uploadError = ref(null);
 		const canUpload = computed(() => docContext?.abilities.value["content.media.upload"] === true);
-		const maxBytes = computed(() => (docContext?.uploadMaxKb.value ?? 10240) * 1024);
+		const mediaRequirement = computed(() => resolveMediaRequirement(docContext, props.form.media_preset));
+		const maxBytes = computed(() => mediaRequirement.value.maxBytes);
+		const accept = computed(() => mediaRequirement.value.accept);
 		function patch(updates) {
 			emit("update:form", {
 				...props.form,
@@ -808,13 +855,14 @@ var InspectorImageFields_default = /* @__PURE__ */ defineComponent({
 					"model-value": selectedFile.value,
 					"data-content-image-upload": "",
 					label: "Upload image",
-					accept: "image/*",
+					accept: accept.value,
 					"max-size": maxBytes.value,
 					disabled: __props.disabled || uploading.value,
 					error: uploadError.value ?? void 0,
 					"onUpdate:modelValue": handleFileSelect
 				}, null, 8, [
 					"model-value",
+					"accept",
 					"max-size",
 					"disabled",
 					"error"
@@ -875,6 +923,7 @@ var InspectorImageFields_default = /* @__PURE__ */ defineComponent({
 				canField("media_preset") ? (openBlock(), createBlock(unref(StudeoInput), {
 					key: 6,
 					"model-value": __props.form.media_preset,
+					"data-content-image-preset": "",
 					label: "Media preset",
 					disabled: __props.disabled,
 					"onUpdate:modelValue": _cache[6] || (_cache[6] = (value) => patch({ media_preset: value }))
@@ -1290,33 +1339,34 @@ var InspectorListItems_default = /* @__PURE__ */ defineComponent({
 var _hoisted_1$17 = ["aria-label"];
 var _hoisted_2$17 = { class: "flex items-center justify-between border-b border-(color:--studeo-color-border) px-5 py-4" };
 var _hoisted_3$15 = { class: "flex items-center gap-2" };
-var _hoisted_4$13 = { class: "flex-1 space-y-4 overflow-y-auto p-5" };
-var _hoisted_5$10 = {
+var _hoisted_4$13 = { class: "flex items-center gap-2" };
+var _hoisted_5$10 = { class: "flex-1 space-y-4 overflow-y-auto p-5" };
+var _hoisted_6$9 = {
 	key: 1,
 	class: "space-y-4"
 };
-var _hoisted_6$9 = {
-	key: 3,
-	class: "space-y-4"
-};
 var _hoisted_7$7 = {
-	key: 4,
+	key: 3,
 	class: "space-y-4"
 };
 var _hoisted_8$7 = {
-	key: 5,
+	key: 4,
 	class: "space-y-4"
 };
 var _hoisted_9$4 = {
+	key: 5,
+	class: "space-y-4"
+};
+var _hoisted_10$4 = {
 	key: 3,
 	class: "space-y-2"
 };
-var _hoisted_10$4 = { class: "flex items-center justify-between" };
-var _hoisted_11$3 = {
+var _hoisted_11$3 = { class: "flex items-center justify-between" };
+var _hoisted_12$3 = {
 	key: 7,
 	class: "space-y-2"
 };
-var _hoisted_12$3 = { class: "flex items-center justify-end gap-2 border-t border-(color:--studeo-color-border) px-5 py-3" };
+var _hoisted_13$3 = { class: "flex items-center justify-end gap-2 border-t border-(color:--studeo-color-border) px-5 py-3" };
 // resources/js/components/ContentInspectorDrawer.vue
 var ContentInspectorDrawer_default = /* @__PURE__ */ defineComponent({
 	__name: "ContentInspectorDrawer",
@@ -1335,6 +1385,13 @@ var ContentInspectorDrawer_default = /* @__PURE__ */ defineComponent({
 			if (activeBlock.value === null) return null;
 			return renderers.blockEditors?.[activeBlock.value.type] ?? null;
 		});
+		const canSaveBlock = computed(() => activeBlock.value !== null && (customEditorComponent.value !== null || [
+			"text",
+			"image",
+			"list",
+			"cta",
+			"embed"
+		].includes(activeBlock.value.type)));
 		const saving = ref(false);
 		const errorMessage = ref(null);
 		const textForm = ref({
@@ -1510,16 +1567,26 @@ var ContentInspectorDrawer_default = /* @__PURE__ */ defineComponent({
 				createElementVNode("div", _hoisted_2$17, [createElementVNode("div", _hoisted_3$15, [_cache[21] || (_cache[21] = createElementVNode("h3", { class: "text-base font-semibold" }, " Block Inspector ", -1)), createVNode(unref(StudeoBadge), { variant: "accent" }, {
 					default: withCtx(() => [createTextVNode(toDisplayString(activeBlock.value.type), 1)]),
 					_: 1
-				})]), createVNode(unref(StudeoButton), {
+				})]), createElementVNode("div", _hoisted_4$13, [canSaveBlock.value ? (openBlock(), createBlock(unref(StudeoButton), {
+					key: 0,
+					"data-content-inspector-header-save": "",
+					size: "sm",
+					variant: "primary",
+					loading: saving.value,
+					onClick: saveBlock
+				}, {
+					default: withCtx(() => [..._cache[22] || (_cache[22] = [createTextVNode(" Save ", -1)])]),
+					_: 1
+				}, 8, ["loading"])) : createCommentVNode("", true), createVNode(unref(StudeoButton), {
 					"data-content-inspector-close": "",
 					size: "sm",
 					variant: "ghost",
 					onClick: _cache[0] || (_cache[0] = ($event) => unref(docContext).closeInspector())
 				}, {
-					default: withCtx(() => [..._cache[22] || (_cache[22] = [createTextVNode(" Close ", -1)])]),
+					default: withCtx(() => [..._cache[23] || (_cache[23] = [createTextVNode(" Close ", -1)])]),
 					_: 1
-				})]),
-				createElementVNode("div", _hoisted_4$13, [errorMessage.value !== null ? (openBlock(), createBlock(unref(StudeoAlert), {
+				})])]),
+				createElementVNode("div", _hoisted_5$10, [errorMessage.value !== null ? (openBlock(), createBlock(unref(StudeoAlert), {
 					key: 0,
 					"data-content-inspector-error": "",
 					variant: "danger",
@@ -1528,7 +1595,7 @@ var ContentInspectorDrawer_default = /* @__PURE__ */ defineComponent({
 				}, {
 					default: withCtx(() => [createTextVNode(toDisplayString(errorMessage.value), 1)]),
 					_: 1
-				})) : createCommentVNode("", true), activeBlock.value.type === "text" ? (openBlock(), createElementBlock("div", _hoisted_5$10, [
+				})) : createCommentVNode("", true), activeBlock.value.type === "text" ? (openBlock(), createElementBlock("div", _hoisted_6$9, [
 					canField("title") ? (openBlock(), createBlock(unref(StudeoInput), {
 						key: 0,
 						modelValue: textForm.value.title,
@@ -1568,7 +1635,7 @@ var ContentInspectorDrawer_default = /* @__PURE__ */ defineComponent({
 					"frame-options",
 					"editable-fields",
 					"disabled"
-				])) : activeBlock.value.type === "list" ? (openBlock(), createElementBlock("div", _hoisted_6$9, [
+				])) : activeBlock.value.type === "list" ? (openBlock(), createElementBlock("div", _hoisted_7$7, [
 					canField("title") ? (openBlock(), createBlock(unref(StudeoInput), {
 						key: 0,
 						modelValue: listForm.value.title,
@@ -1615,7 +1682,7 @@ var ContentInspectorDrawer_default = /* @__PURE__ */ defineComponent({
 						"editable-fields",
 						"has-block-fields"
 					])
-				])) : activeBlock.value.type === "cta" ? (openBlock(), createElementBlock("div", _hoisted_7$7, [
+				])) : activeBlock.value.type === "cta" ? (openBlock(), createElementBlock("div", _hoisted_8$7, [
 					canField("label") ? (openBlock(), createBlock(unref(StudeoInput), {
 						key: 0,
 						modelValue: ctaForm.value.label,
@@ -1670,12 +1737,12 @@ var ContentInspectorDrawer_default = /* @__PURE__ */ defineComponent({
 						label: "Icon",
 						disabled: saving.value
 					}, null, 8, ["modelValue", "disabled"])) : createCommentVNode("", true)
-				])) : activeBlock.value.type === "embed" ? (openBlock(), createElementBlock("div", _hoisted_8$7, [
+				])) : activeBlock.value.type === "embed" ? (openBlock(), createElementBlock("div", _hoisted_9$4, [
 					!unref(docContext).embedsEnabled.value ? (openBlock(), createBlock(unref(StudeoAlert), {
 						key: 0,
 						variant: "warning"
 					}, {
-						default: withCtx(() => [..._cache[23] || (_cache[23] = [createTextVNode(" Embeds are disabled in configuration. ", -1)])]),
+						default: withCtx(() => [..._cache[24] || (_cache[24] = [createTextVNode(" Embeds are disabled in configuration. ", -1)])]),
 						_: 1
 					})) : createCommentVNode("", true),
 					canField("provider") ? (openBlock(), createBlock(unref(StudeoInput), {
@@ -1693,7 +1760,7 @@ var ContentInspectorDrawer_default = /* @__PURE__ */ defineComponent({
 						label: "Reference",
 						disabled: saving.value
 					}, null, 8, ["modelValue", "disabled"])) : createCommentVNode("", true),
-					canField("params") ? (openBlock(), createElementBlock("div", _hoisted_9$4, [createElementVNode("div", _hoisted_10$4, [_cache[25] || (_cache[25] = createElementVNode("span", { class: "text-sm font-medium" }, "Parameters", -1)), createVNode(unref(StudeoButton), {
+					canField("params") ? (openBlock(), createElementBlock("div", _hoisted_10$4, [createElementVNode("div", _hoisted_11$3, [_cache[26] || (_cache[26] = createElementVNode("span", { class: "text-sm font-medium" }, "Parameters", -1)), createVNode(unref(StudeoButton), {
 						size: "sm",
 						variant: "secondary",
 						disabled: saving.value,
@@ -1702,7 +1769,7 @@ var ContentInspectorDrawer_default = /* @__PURE__ */ defineComponent({
 							value: ""
 						}))
 					}, {
-						default: withCtx(() => [..._cache[24] || (_cache[24] = [createTextVNode(" Add param ", -1)])]),
+						default: withCtx(() => [..._cache[25] || (_cache[25] = [createTextVNode(" Add param ", -1)])]),
 						_: 1
 					}, 8, ["disabled"])]), (openBlock(true), createElementBlock(Fragment, null, renderList(embedForm.value.params, (row, index) => {
 						return openBlock(), createElementBlock("div", {
@@ -1735,7 +1802,7 @@ var ContentInspectorDrawer_default = /* @__PURE__ */ defineComponent({
 								disabled: saving.value,
 								onClick: ($event) => embedForm.value.params.splice(index, 1)
 							}, {
-								default: withCtx(() => [..._cache[26] || (_cache[26] = [createTextVNode(" Remove ", -1)])]),
+								default: withCtx(() => [..._cache[27] || (_cache[27] = [createTextVNode(" Remove ", -1)])]),
 								_: 1
 							}, 8, ["disabled", "onClick"])
 						]);
@@ -1745,25 +1812,19 @@ var ContentInspectorDrawer_default = /* @__PURE__ */ defineComponent({
 					modelValue: customPayload.value,
 					"onUpdate:modelValue": _cache[19] || (_cache[19] = ($event) => customPayload.value = $event),
 					block: activeBlock.value
-				}, null, 8, ["modelValue", "block"])) : (openBlock(), createElementBlock("div", _hoisted_11$3, [createVNode(unref(StudeoBadge), { variant: "neutral" }, {
+				}, null, 8, ["modelValue", "block"])) : (openBlock(), createElementBlock("div", _hoisted_12$3, [createVNode(unref(StudeoBadge), { variant: "neutral" }, {
 					default: withCtx(() => [createTextVNode(" Read-only custom block: " + toDisplayString(activeBlock.value.type), 1)]),
 					_: 1
-				}), _cache[27] || (_cache[27] = createElementVNode("p", { class: "text-xs text-(color:--studeo-color-text-muted)" }, " No custom editor component is registered for this block type. ", -1))]))]),
-				createElementVNode("div", _hoisted_12$3, [createVNode(unref(StudeoButton), {
+				}), _cache[28] || (_cache[28] = createElementVNode("p", { class: "text-xs text-(color:--studeo-color-text-muted)" }, " No custom editor component is registered for this block type. ", -1))]))]),
+				createElementVNode("div", _hoisted_13$3, [createVNode(unref(StudeoButton), {
 					size: "sm",
 					variant: "secondary",
 					disabled: saving.value,
 					onClick: _cache[20] || (_cache[20] = ($event) => unref(docContext).closeInspector())
 				}, {
-					default: withCtx(() => [..._cache[28] || (_cache[28] = [createTextVNode(" Cancel ", -1)])]),
+					default: withCtx(() => [..._cache[29] || (_cache[29] = [createTextVNode(" Cancel ", -1)])]),
 					_: 1
-				}, 8, ["disabled"]), customEditorComponent.value !== null || [
-					"text",
-					"image",
-					"list",
-					"cta",
-					"embed"
-				].includes(activeBlock.value.type) ? (openBlock(), createBlock(unref(StudeoButton), {
+				}, 8, ["disabled"]), canSaveBlock.value ? (openBlock(), createBlock(unref(StudeoButton), {
 					key: 0,
 					"data-content-inspector-save": "",
 					size: "sm",
@@ -1771,7 +1832,7 @@ var ContentInspectorDrawer_default = /* @__PURE__ */ defineComponent({
 					loading: saving.value,
 					onClick: saveBlock
 				}, {
-					default: withCtx(() => [..._cache[29] || (_cache[29] = [createTextVNode(" Save changes ", -1)])]),
+					default: withCtx(() => [..._cache[30] || (_cache[30] = [createTextVNode(" Save changes ", -1)])]),
 					_: 1
 				}, 8, ["loading"])) : createCommentVNode("", true)])
 			], 8, _hoisted_1$17)) : createCommentVNode("", true);
@@ -3760,6 +3821,7 @@ var ContentDocument_default = /* @__PURE__ */ defineComponent({
 		] },
 		sectionPolicies: { default: () => ({}) },
 		editableFields: { default: () => ({ ...EMPTY_EDITABLE_FIELDS_MAP }) },
+		mediaRequirements: { default: () => ({ ...EMPTY_MEDIA_REQUIREMENTS_MAP }) },
 		abilities: { default: () => ({}) },
 		hasDraft: {
 			type: Boolean,
@@ -3780,6 +3842,7 @@ var ContentDocument_default = /* @__PURE__ */ defineComponent({
 		const localDocument = ref(props.document);
 		const localSectionPolicies = ref(props.sectionPolicies);
 		const localEditableFields = ref(normalizeEditableFieldsMap(props.editableFields));
+		const localMediaRequirements = ref(normalizeMediaRequirementsMap(props.mediaRequirements));
 		const localAbilities = ref(props.abilities);
 		const localHasDraft = ref(props.hasDraft || props.document?.state === "draft");
 		const localHasPublished = ref(props.hasPublished || props.document?.state === "published");
@@ -3798,6 +3861,9 @@ var ContentDocument_default = /* @__PURE__ */ defineComponent({
 		});
 		watch(() => props.editableFields, (nextFields) => {
 			localEditableFields.value = normalizeEditableFieldsMap(nextFields);
+		});
+		watch(() => props.mediaRequirements, (nextRequirements) => {
+			localMediaRequirements.value = normalizeMediaRequirementsMap(nextRequirements);
 		});
 		watch(() => props.abilities, (nextAbilities) => {
 			localAbilities.value = nextAbilities;
@@ -3846,6 +3912,7 @@ var ContentDocument_default = /* @__PURE__ */ defineComponent({
 			localDocument.value = payload.document;
 			localSectionPolicies.value = payload.section_policies;
 			if (payload.editable_fields !== void 0) localEditableFields.value = normalizeEditableFieldsMap(payload.editable_fields);
+			if (payload.media_requirements !== void 0) localMediaRequirements.value = normalizeMediaRequirementsMap(payload.media_requirements);
 			localAbilities.value = payload.abilities;
 			localHasDraft.value = payload.has_draft;
 			localHasPublished.value = payload.has_published;
@@ -3866,6 +3933,7 @@ var ContentDocument_default = /* @__PURE__ */ defineComponent({
 			blockTypes: computed(() => props.blockTypes),
 			sectionPolicies: computed(() => localSectionPolicies.value),
 			editableFields: computed(() => localEditableFields.value),
+			mediaRequirements: computed(() => localMediaRequirements.value),
 			abilities: computed(() => localAbilities.value),
 			hasDraft: computed(() => localHasDraft.value),
 			hasPublished: computed(() => localHasPublished.value),
@@ -3962,6 +4030,7 @@ var EditorShowcase_default = /* @__PURE__ */ defineComponent({
 		const hasPublished = computed(() => Boolean(page.props.has_published));
 		const sectionPolicies = computed(() => page.props.section_policies ?? {});
 		const editableFields = computed(() => page.props.editable_fields ?? {});
+		const mediaRequirements = computed(() => page.props.media_requirements ?? {});
 		const abilities = computed(() => page.props.abilities ?? {});
 		const endpoints = computed(() => page.props.endpoints ?? {});
 		const presets = computed(() => page.props.presets ?? {});
@@ -4001,6 +4070,7 @@ var EditorShowcase_default = /* @__PURE__ */ defineComponent({
 					"has-published": hasPublished.value,
 					"section-policies": sectionPolicies.value,
 					"editable-fields": editableFields.value,
+					"media-requirements": mediaRequirements.value,
 					abilities: abilities.value,
 					endpoints: endpoints.value,
 					presets: presets.value,
@@ -4018,6 +4088,7 @@ var EditorShowcase_default = /* @__PURE__ */ defineComponent({
 					"has-published",
 					"section-policies",
 					"editable-fields",
+					"media-requirements",
 					"abilities",
 					"endpoints",
 					"presets",
@@ -4416,4 +4487,4 @@ function resolveContentPage(name, prefix = "Content/") {
 	if (page === void 0) throw new Error(`Unknown Content page [${name}].`);
 	return page;
 }
-export { CONTENT_ARTICLE_KEY, CONTENT_CONTEXT_KEY, CONTENT_RENDERERS_KEY, CONTENT_SECTION_KEY, ContentApiError, ContentArticle_default as ContentArticle, ContentBlock_default as ContentBlock, ContentCta_default as ContentCta, ContentDocument_default as ContentDocument, ContentDraftBar_default as ContentDraftBar, ContentEmbed_default as ContentEmbed, ContentFocalPicker_default as ContentFocalPicker, ContentImage_default as ContentImage, ContentInlineText_default as ContentInlineText, ContentInspectorDrawer_default as ContentInspectorDrawer, ContentLightboxDialog_default as ContentLightboxDialog, ContentList_default as ContentList, ContentListItems_default as ContentListItems, ContentSanitizedHtml_default as ContentSanitizedHtml, ContentSection_default as ContentSection, ContentSlot_default as ContentSlot, ContentStructuralInspectorDrawer_default as ContentStructuralInspectorDrawer, ContentText_default as ContentText, DEFAULT_CONTENT_ENDPOINTS, EMPTY_EDITABLE_FIELDS_MAP, allowedBlockTypesForSection, allowedOptionsForField, canCreateListItem, canEditBlockInSection, canManageArticle, canManageSection, contentPages, createContentClient, defaultPayloadForBlockType, filterPayloadByAllowedFields, findArticle, findArticleById, findBlock, findBlockById, findBlocksInSlot, findSection, findSectionById, flattenListItems, focalObjectPosition, hasArticleEditableFields, hasSectionEditableFields, isActiveDraftEditing, isFieldEditable, normalizeEditableFieldsMap, normalizeListVariant, resolveArticleEditableFields, resolveBlockEditableFields, resolveContentPage, resolveListItemEditableFields, resolveSectionCapabilities, resolveSectionEditableFields, resolveSectionPolicy, safeContentUrl, useContentArticle, useContentDocument, useContentRenderers, useContentSection };
+export { CONTENT_ARTICLE_KEY, CONTENT_CONTEXT_KEY, CONTENT_RENDERERS_KEY, CONTENT_SECTION_KEY, ContentApiError, ContentArticle_default as ContentArticle, ContentBlock_default as ContentBlock, ContentCta_default as ContentCta, ContentDocument_default as ContentDocument, ContentDraftBar_default as ContentDraftBar, ContentEmbed_default as ContentEmbed, ContentFocalPicker_default as ContentFocalPicker, ContentImage_default as ContentImage, ContentInlineText_default as ContentInlineText, ContentInspectorDrawer_default as ContentInspectorDrawer, ContentLightboxDialog_default as ContentLightboxDialog, ContentList_default as ContentList, ContentListItems_default as ContentListItems, ContentSanitizedHtml_default as ContentSanitizedHtml, ContentSection_default as ContentSection, ContentSlot_default as ContentSlot, ContentStructuralInspectorDrawer_default as ContentStructuralInspectorDrawer, ContentText_default as ContentText, DEFAULT_CONTENT_ENDPOINTS, EMPTY_EDITABLE_FIELDS_MAP, EMPTY_MEDIA_REQUIREMENTS_MAP, allowedBlockTypesForSection, allowedOptionsForField, canCreateListItem, canEditBlockInSection, canManageArticle, canManageSection, contentPages, createContentClient, defaultPayloadForBlockType, filterPayloadByAllowedFields, findArticle, findArticleById, findBlock, findBlockById, findBlocksInSlot, findSection, findSectionById, flattenListItems, focalObjectPosition, hasArticleEditableFields, hasSectionEditableFields, isActiveDraftEditing, isFieldEditable, normalizeEditableFieldsMap, normalizeListVariant, normalizeMediaRequirementsMap, resolveArticleEditableFields, resolveBlockEditableFields, resolveContentPage, resolveListItemEditableFields, resolveMediaRequirement, resolveSectionCapabilities, resolveSectionEditableFields, resolveSectionPolicy, safeContentUrl, useContentArticle, useContentDocument, useContentRenderers, useContentSection };

@@ -12,7 +12,7 @@
         "illuminate/support": "^13.0",
         "illuminate/view": "^13.0",
         "inertiajs/inertia-laravel": "^2.0",
-        "studeo/content": "^0.1",
+        "studeo/content": "^0.2",
         "studeo/images": "^0.1",
         "studeo/vue-ui": "^0.1"
     },

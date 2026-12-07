@@ -188,10 +188,19 @@ export interface ContentEditableFieldsMap {
     blocks: Record<string, string[] | null>;
     list_items: Record<string, string[] | null>;
 }
+export interface ContentMediaRequirement {
+    max_bytes: number;
+    accept: string;
+}
+export interface ContentMediaRequirementsMap {
+    default: ContentMediaRequirement | null;
+    presets: Record<string, ContentMediaRequirement>;
+}
 export interface ContentEditorRefreshPayload {
     document: ContentDocumentPayload | null;
     section_policies: Record<string, ContentSectionPolicy>;
     editable_fields?: ContentEditableFieldsMap;
+    media_requirements?: ContentMediaRequirementsMap;
     abilities: Record<string, boolean>;
     has_draft: boolean;
     has_published: boolean;
@@ -275,6 +284,7 @@ export interface ContentDocumentContextValue {
     blockTypes: ComputedRef<string[]>;
     sectionPolicies: ComputedRef<Record<string, ContentSectionPolicy>>;
     editableFields: ComputedRef<ContentEditableFieldsMap>;
+    mediaRequirements: ComputedRef<ContentMediaRequirementsMap>;
     abilities: ComputedRef<Record<string, boolean>>;
     hasDraft: ComputedRef<boolean>;
     hasPublished: ComputedRef<boolean>;

@@ -135,6 +135,9 @@ test('authenticated editor runs draft lifecycle, inline edit, image upload + foc
     // Image upload + focal point adjustment
     await page.locator('[data-content-image-placeholder] [data-content-inspect-trigger]').click();
     await expect(page.locator('[data-content-inspector-drawer]')).toBeVisible();
+    await expect(page.locator('[data-content-inspector-header-save]')).toBeVisible();
+    await expect(page.locator('[data-content-inspector-save]')).toHaveCount(1);
+    await expect(page.locator('[data-studeo-file-input] input[type="file"]')).toHaveAttribute('accept', 'image/jpeg,image/png,image/webp,image/gif');
 
     await page.locator('[data-studeo-file-input] input[type="file"]').setInputFiles({
         name: 'test-banner.png',
@@ -176,6 +179,15 @@ test('authenticated editor runs draft lifecycle, inline edit, image upload + foc
     await page.locator('[data-content-inspector-close]').click();
 
     await expect(page.locator('div[data-content-block="steps"] ul ul li', { hasText: 'Third step' })).toBeVisible();
+
+    // Header Save shortcut on CTA block persists and closes drawer
+    await page.locator('[data-content-block-item]:has([data-content-block="action"]) [data-content-inspect-trigger]').click();
+    const ctaDrawer = page.locator('[data-content-inspector-drawer]');
+    await expect(ctaDrawer).toBeVisible();
+    await ctaDrawer.getByLabel('Label', { exact: true }).fill('Explore Gallery');
+    await ctaDrawer.locator('[data-content-inspector-header-save]').click();
+    await expect(ctaDrawer).toHaveCount(0);
+    await expect(page.locator('a[data-content-block="action"]')).toContainText('Explore Gallery');
 
     // Publish with confirmation dialog
     await page.locator('[data-content-publish-trigger]').click();

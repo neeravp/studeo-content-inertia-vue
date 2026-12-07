@@ -1,5 +1,5 @@
 import type { ComputedRef, InjectionKey } from 'vue';
-import type { ContentArticlePayload, ContentBlockPayload, ContentCapabilitiesPayload, ContentDocumentContextValue, ContentDocumentPayload, ContentEditableFieldsMap, ContentRenderersRegistry, ContentSectionPayload, ContentSectionPolicy } from '../types';
+import type { ContentArticlePayload, ContentBlockPayload, ContentCapabilitiesPayload, ContentDocumentContextValue, ContentDocumentPayload, ContentEditableFieldsMap, ContentMediaRequirementsMap, ContentRenderersRegistry, ContentSectionPayload, ContentSectionPolicy } from '../types';
 export declare const CONTENT_CONTEXT_KEY: InjectionKey<ContentDocumentContextValue>;
 export declare const CONTENT_SECTION_KEY: InjectionKey<ComputedRef<ContentSectionPayload | null>>;
 export declare const CONTENT_ARTICLE_KEY: InjectionKey<ComputedRef<ContentArticlePayload | null>>;
@@ -20,6 +20,12 @@ export declare function findBlockById(document: ContentDocumentPayload | null, b
     sectionKey: string | null;
 } | null;
 export declare const EMPTY_EDITABLE_FIELDS_MAP: ContentEditableFieldsMap;
+export declare const EMPTY_MEDIA_REQUIREMENTS_MAP: ContentMediaRequirementsMap;
+export declare function normalizeMediaRequirementsMap(map?: Partial<ContentMediaRequirementsMap> | null): ContentMediaRequirementsMap;
+export declare function resolveMediaRequirement(docContext: ContentDocumentContextValue | null, preset: string | null | undefined): {
+    maxBytes: number;
+    accept: string;
+};
 export declare function normalizeEditableFieldsMap(map?: Partial<ContentEditableFieldsMap> | null): ContentEditableFieldsMap;
 export declare function isActiveDraftEditing(docContext: ContentDocumentContextValue | null): boolean;
 export declare function resolveSectionEditableFields(docContext: ContentDocumentContextValue | null, sectionId: number | null | undefined): string[] | null;

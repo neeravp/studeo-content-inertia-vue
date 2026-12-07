@@ -8,6 +8,7 @@ import type {
     ContentEditableFieldsMap,
     ContentEditorEndpoints,
     ContentEditorPresets,
+    ContentMediaRequirementsMap,
     ContentSectionPolicy,
 } from '../../types';
 
@@ -24,6 +25,7 @@ const hasDraft = computed(() => Boolean(page.props.has_draft));
 const hasPublished = computed(() => Boolean(page.props.has_published));
 const sectionPolicies = computed(() => (page.props.section_policies ?? {}) as Record<string, ContentSectionPolicy>);
 const editableFields = computed(() => (page.props.editable_fields ?? {}) as Partial<ContentEditableFieldsMap>);
+const mediaRequirements = computed(() => (page.props.media_requirements ?? {}) as Partial<ContentMediaRequirementsMap>);
 const abilities = computed(() => (page.props.abilities ?? {}) as Record<string, boolean>);
 const endpoints = computed(() => (page.props.endpoints ?? {}) as Partial<ContentEditorEndpoints>);
 const presets = computed(() => (page.props.presets ?? {}) as ContentEditorPresets);
@@ -69,6 +71,7 @@ const listMaxDepth = computed(() => (typeof page.props.list_max_depth === 'numbe
             :has-published="hasPublished"
             :section-policies="sectionPolicies"
             :editable-fields="editableFields"
+            :media-requirements="mediaRequirements"
             :abilities="abilities"
             :endpoints="endpoints"
             :presets="presets"

@@ -6,7 +6,9 @@ import { createContentClient } from '../client/createContentClient';
 import {
     CONTENT_CONTEXT_KEY,
     EMPTY_EDITABLE_FIELDS_MAP,
+    EMPTY_MEDIA_REQUIREMENTS_MAP,
     normalizeEditableFieldsMap,
+    normalizeMediaRequirementsMap,
 } from '../composables/contentContext';
 import type {
     ContentClient,
@@ -15,6 +17,7 @@ import type {
     ContentEditorEndpoints,
     ContentEditorPresets,
     ContentEditorRefreshPayload,
+    ContentMediaRequirementsMap,
     ContentSectionPolicy,
 } from '../types';
 import ContentDraftBar from './ContentDraftBar.vue';
@@ -32,6 +35,7 @@ const props = withDefaults(defineProps<{
     blockTypes?: string[];
     sectionPolicies?: Record<string, ContentSectionPolicy>;
     editableFields?: Partial<ContentEditableFieldsMap>;
+    mediaRequirements?: Partial<ContentMediaRequirementsMap>;
     abilities?: Record<string, boolean>;
     hasDraft?: boolean;
     hasPublished?: boolean;
@@ -49,6 +53,7 @@ const props = withDefaults(defineProps<{
     blockTypes: () => ['text', 'list', 'image', 'cta', 'embed'],
     sectionPolicies: () => ({}),
     editableFields: () => ({ ...EMPTY_EDITABLE_FIELDS_MAP }),
+    mediaRequirements: () => ({ ...EMPTY_MEDIA_REQUIREMENTS_MAP }),
     abilities: () => ({}),
     hasDraft: false,
     hasPublished: false,
@@ -62,6 +67,7 @@ const props = withDefaults(defineProps<{
 const localDocument = ref<ContentDocumentPayload | null>(props.document);
 const localSectionPolicies = ref<Record<string, ContentSectionPolicy>>(props.sectionPolicies);
 const localEditableFields = ref<ContentEditableFieldsMap>(normalizeEditableFieldsMap(props.editableFields));
+const localMediaRequirements = ref<ContentMediaRequirementsMap>(normalizeMediaRequirementsMap(props.mediaRequirements));
 const localAbilities = ref<Record<string, boolean>>(props.abilities);
 const localHasDraft = ref(props.hasDraft || props.document?.state === 'draft');
 const localHasPublished = ref(props.hasPublished || props.document?.state === 'published');
@@ -83,6 +89,9 @@ watch(() => props.sectionPolicies, (nextPolicies) => {
 });
 watch(() => props.editableFields, (nextFields) => {
     localEditableFields.value = normalizeEditableFieldsMap(nextFields);
+});
+watch(() => props.mediaRequirements, (nextRequirements) => {
+    localMediaRequirements.value = normalizeMediaRequirementsMap(nextRequirements);
 });
 watch(() => props.abilities, (nextAbilities) => {
     localAbilities.value = nextAbilities;
@@ -141,6 +150,9 @@ function applyRefresh(payload: ContentEditorRefreshPayload): void {
     if (payload.editable_fields !== undefined) {
         localEditableFields.value = normalizeEditableFieldsMap(payload.editable_fields);
     }
+    if (payload.media_requirements !== undefined) {
+        localMediaRequirements.value = normalizeMediaRequirementsMap(payload.media_requirements);
+    }
     localAbilities.value = payload.abilities;
     localHasDraft.value = payload.has_draft;
     localHasPublished.value = payload.has_published;
@@ -163,6 +175,7 @@ provide(CONTENT_CONTEXT_KEY, {
     blockTypes: computed(() => props.blockTypes),
     sectionPolicies: computed(() => localSectionPolicies.value),
     editableFields: computed(() => localEditableFields.value),
+    mediaRequirements: computed(() => localMediaRequirements.value),
     abilities: computed(() => localAbilities.value),
     hasDraft: computed(() => localHasDraft.value),
     hasPublished: computed(() => localHasPublished.value),

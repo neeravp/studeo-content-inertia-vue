@@ -262,10 +262,10 @@ it('executes full draft lifecycle, sections, repeatable articles, blocks, nested
         ->assertOk()
         ->assertJsonCount(0, 'document.sections.0.articles.0.blocks.0.payload.items.0.children');
 
-    // Media upload + size cap enforcement
+    // Media upload + size cap enforcement (preset without declared requirements falls back to upload_max_kb)
     config(['content-inertia-vue.upload_max_kb' => 1]);
     $oversized = UploadedFile::fake()->image('huge.png', 200, 200)->size(2048);
-    post('/_content-editor/media', ['file' => $oversized], ['Accept' => 'application/json'])
+    post('/_content-editor/media', ['file' => $oversized, 'preset' => 'unknown-preset'], ['Accept' => 'application/json'])
         ->assertStatus(422);
 
     config(['content-inertia-vue.upload_max_kb' => 10240]);
