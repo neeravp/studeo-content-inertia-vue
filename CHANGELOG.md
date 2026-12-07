@@ -4,6 +4,9 @@ Breaking and notable changes per release, following [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.2.0]
+
+- Requires `studeo/content` `^0.2` for per-preset media upload requirements.
 - Added `Studeo\ContentInertiaVue\Support\MediaUploadPolicy` to resolve per-preset image upload byte limits and MIME allowlists via `Studeo\Content\Contracts\ContentMediaResolver::requirements()` (falling back to `content-inertia-vue.upload_max_kb` and `image/*`).
 - Exposed `media_requirements` in `EditorPayloadBuilder`, `ContentDocument`, `EditorShowcase`, and `InspectorImageFields` so `<StudeoFileInput>` dynamically applies preset `max-size` and `accept`, and aligned `MediaEditorController::store()` server validation with the active preset.
 - Added a compact primary **Save** shortcut to the `ContentInspectorDrawer` header beside **Close** for editable block types, keeping the footer **Cancel** / **Save changes** bar intact.
